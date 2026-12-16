@@ -226,7 +226,18 @@ function runOptimization(process)
     if (process.cacheEnabled)
     {
         var cache_folder = __dirname + "/cache/";
-        var hash = crypto.createHash('md5').update(file_contents).digest("hex");
+        // Solver settings change the feasible set and therefore the Pareto front.
+        // Version the key so caches made without those settings are not reused.
+        var cacheInput = JSON.stringify({
+            version: 2,
+            model: file_contents,
+            backend: backend,
+            maxInt: process.optimizerMaxInt,
+            scope: process.optimizerScope,
+            cores: process.optimizerCores,
+            limit: process.optimizerLimit
+        });
+        var hash = crypto.createHash('md5').update(cacheInput).digest("hex");
         var cache_file_name = cache_folder + hash + "_" + process.optimization_backend + ".json";
         process.cache_file_name = cache_file_name;
         core.logSpecific("Cache file name: " + process.cache_file_name, process.windowKey);                
@@ -345,7 +356,7 @@ server.post('/upload', /*commandMiddleware,*/ function(req, res, next)
         }
 
         var options = [req.body.optimizerMaxInt, req.body.optimizerScope, req.body.optimizerCores, req.body.optimizerLimit];
-        if (!options.every(core.isOptionalInteger) || (req.body.fileExt != ".data" && !core.getBackend(req.body.optimizationBackend)))
+        if (!options.every(core.isOptionalInteger) || (req.body.fileExt != ".data" && req.body.optimize && !core.getBackend(req.body.optimizationBackend)))
         {
             core.logSpecific("Rejected: invalid optimization options", req.body.windowKey);
             res.writeHead(400, { "Content-Type": "text/plain"});
@@ -476,9 +487,18 @@ server.post('/poll', /*pollingMiddleware,*/ function(req, res, next)
 //                console.log("COMPLETED COMPILER");
 
                 var jsonObj = new Object();
-                var temporal = lib.isTemporalModel(process);
+                var compilerResult = JSON.parse(process.compiler_result);
+                var compilationFailed = compilerResult.message !== "Success";
+                var temporal = !compilationFailed && lib.isTemporalModel(process);
 
-                if (temporal)
+                if (compilationFailed)
+                {
+                    process.optimize = false;
+                    jsonObj.model = process.model;
+                    jsonObj.compilation_failed = true;
+                    jsonObj.message = compilerResult.message;
+                }
+                else if (temporal)
                 {
                     process.optimize = false;
                     jsonObj.model = process.model;
@@ -509,8 +529,11 @@ server.post('/poll', /*pollingMiddleware,*/ function(req, res, next)
 
                 
                 core.logSpecific(process.file + '.json', process.windowKey);
-                var json = fs.readFileSync(process.file + '.json');
-                jsonObj.compiler_claferJSON = json.toString();
+                // Consume this compilation's collected output, never a stale or
+                // missing file from an earlier request after a compile error.
+                var jsonFormat = process.compiled_formats.find(function(format) { return format.id === "json"; });
+                jsonObj.compiler_claferJSON = !compilationFailed && jsonFormat && jsonFormat.message === "OK"
+                    ? jsonFormat.result : "";
 
                 process.compiler_args = "";
                 res.writeHead(200, { "Content-Type": "application/json"});
