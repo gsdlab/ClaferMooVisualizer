@@ -1,4 +1,5 @@
 {
+	"compiler": "claferc",
 	"pageTitle": "ClaferMooVisualizer",
 	"port": "8092",
 	"inactivityTimeout": "600000",
