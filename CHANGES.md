@@ -2,6 +2,8 @@
 
 Minor release with Clafer 0.6.1.
 
+* Use the updated shared startup script to check Java `claferc` and `clafersg`, then launch the server under Supervisor from any working directory without probing the retired executables.
+
 * Add real server and Chromium smoke coverage with Java tools and Haskell compilation blocked: compilation formats, Pareto optimization, imports, cache invalidation and bypass, quality filters, linked variant selection, exports and instance reimport, error recovery, and unsupported temporal input.
 * Include solver bounds, source `//# OPTIONS`, and backend configuration in Pareto cache keys so changing optimization settings cannot reuse results computed under different bounds.
 * Report failed compilation without reading missing JSON or starting optimization, allow compile-only submissions without a selected optimizer, keep editor contents and model objectives intact when reimporting `.data` instances, and isolate optimizer/compiler callbacks per session.
