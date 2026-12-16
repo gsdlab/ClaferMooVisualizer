@@ -13,9 +13,13 @@ const serverSource = path.resolve(__dirname, '..');
 const output = path.join(serverSource, 'test-results', 'java-server');
 
 async function executable(name) {
-  for (const directory of process.env.PATH.split(path.delimiter)) {
+  for (const directory of (process.env.PATH || '').split(path.delimiter)) {
+    if (!directory) continue;
     const file = path.join(directory, name);
-    try { await fs.access(file, fs.constants.X_OK); return await fs.realpath(file); } catch {}
+    try {
+      await fs.access(file, fs.constants.X_OK);
+      if ((await fs.stat(file)).isFile()) return await fs.realpath(file);
+    } catch {}
   }
   throw new Error(`Required executable is missing: ${name}`);
 }
@@ -99,9 +103,11 @@ async function fixture() {
     await assert.rejects(fs.access(attempts), { code: 'ENOENT' }, 'Haskell compiler was invoked');
   };
   const close = async () => {
-    try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
-    await Promise.race([new Promise(resolve => child.once('close', resolve)), delay(2000)]);
-    try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+    if (child.exitCode === null && child.signalCode === null) {
+      try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+      await Promise.race([new Promise(resolve => child.once('close', resolve)), delay(2000)]);
+      try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+    }
     await fs.writeFile(path.join(output, 'server.log'), log);
     await fs.rm(work, { recursive: true, force: true });
   };
@@ -207,6 +213,10 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     const boundedAgain = await submit(server, 'smoke-bounds-repeat', paretoModel, { optimizerMaxInt: '1' });
     assert.equal(boundedAgain.result.optimizer_from_cache, true);
     assert.deepEqual(points(boundedAgain.result), [[1,1]]);
+    const modelOptionBounded = await submit(server, 'smoke-model-options',
+      '//# OPTIONS --maxint=1\n' + paretoModel, { optimizerMaxInt: '' });
+    assert.equal(modelOptionBounded.result.optimizer_from_cache, false, 'Changed //# OPTIONS bounds cannot reuse an old Pareto front');
+    assert.deepEqual(points(modelOptionBounded.result), [[1,1]]);
     const withoutCache = await submit(server, 'smoke-no-cache', paretoModel, { useCache: '' });
     assert.equal(withoutCache.result.optimizer_from_cache, false);
     assert.deepEqual(points(withoutCache.result), [[1,1],[2,2],[3,3]]);
@@ -280,6 +290,10 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     await page.locator('#submitFile').click();
     await importedData;
     await page.waitForFunction(() => document.querySelector('#instancecount')?.textContent === '3');
+    assert.match(await page.locator('#goals').innerText(), /cost/);
+    assert.match(await page.locator('#goals').innerText(), /gain/);
+    assert.ok(await page.locator('#mdGraph svg').count());
+    assert.match(await page.evaluate(() => ace.edit('clafer_editor').getValue()), /Product/);
     await page.locator('#optimize').check();
     const failed = await edit('Bad : Missing\n');
     assert.match(failed.compiler_message, /Missing/);

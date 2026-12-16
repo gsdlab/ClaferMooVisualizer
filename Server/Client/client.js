@@ -124,7 +124,7 @@ function getConfiguration()
 
     		},
     		"onCompleted" : function(module, responseObject){
-		        if (responseObject.model != "")
+		        if (responseObject.model)
 		        {
 		            module.editor.getSession().setValue(responseObject.model);
 		        }
