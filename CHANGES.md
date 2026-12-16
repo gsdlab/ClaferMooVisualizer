@@ -2,6 +2,9 @@
 
 Minor release with Clafer 0.6.1.
 
+* Add real server and Chromium smoke coverage with Java tools and Haskell compilation blocked: compilation formats, Pareto optimization, imports, cache invalidation and bypass, quality filters, linked variant selection, exports and instance reimport, error recovery, and unsupported temporal input.
+* Include solver bounds, source `//# OPTIONS`, and backend configuration in Pareto cache keys so changing optimization settings cannot reuse results computed under different bounds.
+* Report failed compilation without reading missing JSON or starting optimization, allow compile-only submissions without a selected optimizer, keep editor contents and model objectives intact when reimporting `.data` instances, and isolate optimizer/compiler callbacks per session.
 * Compile models with Java `claferc` and check that compiler at startup, through the updated shared platform. The server configuration can select `clafer` explicitly for a legacy installation.
 
 ##### ClaferMooVisualizer Version 0.6.0, Nov 29, 2026

@@ -124,10 +124,16 @@ function getConfiguration()
 
     		},
     		"onCompleted" : function(module, responseObject){
-		        if (responseObject.model != "")
+		        if (responseObject.model)
 		        {
 		            module.editor.getSession().setValue(responseObject.model);
 		        }
+
+                if (responseObject.compilation_failed)
+                {
+                    module.host.storage.claferJSON = null;
+                    return onError(module, "compile_error", null, null);
+                }
 
                 if (responseObject.temporal)
                 {
