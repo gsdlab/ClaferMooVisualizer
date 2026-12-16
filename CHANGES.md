@@ -2,6 +2,8 @@
 
 Minor release with Clafer 0.6.1.
 
+* Compile models with Java `claferc` and check that compiler at startup, through the updated shared platform. The server configuration can select `clafer` explicitly for a legacy installation.
+
 ##### ClaferMooVisualizer Version 0.6.0, Nov 29, 2026
 
 Minor release with Clafer 0.6.0.
