@@ -4,6 +4,7 @@ Minor release with Clafer 0.6.1.
 
 * A model with decimals compiles and optimizes, e.g., the Bike example: the Alloy output, which cannot express decimals, is compiled in its own run, so its failure only leaves the Alloy view empty.
 * The output shows the compiler as `claferc`.
+* Example `BikeReal.cfr`: the bike with real costs and weights, which clafersg optimizes with Z3. It needs a clafersg whose Z3 backend prints `--moo` instances as Choco does (gsdlab/chocosolver, 0.6.1); otherwise the variants have no objective values.
 
 * Use the updated shared startup script to check Java `claferc` and `clafersg`, then launch the server under Supervisor from any working directory without probing the retired executables.
 

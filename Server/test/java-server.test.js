@@ -163,6 +163,14 @@ function points(result) {
     .map(match => [Number(match[1]), Number(match[2])]).sort((a,b) => a[0] - b[0]);
 }
 
+// The Pareto front of Examples/BikeReal.cfr: its total cost and weight, which Z3 prints as Choco does
+function bikePoints(result) {
+  assert.equal(result.optimizer_message, 'Backend successfully executed', result.compiler_message);
+  return [...result.optimizer_instances.matchAll(/total -> real = ([0-9.]+) \n  Bike__weight -> real = ([0-9.]+) /g)]
+    .map(match => [Number(match[1]), Number(match[2])]).sort((a,b) => a[0] - b[0]);
+}
+const bikeFront = [[282.5,9.8],[287.8675,9.85],[305.0887,10.05],[310.4562,10.1],[321.485,11],[326.8525,11.05]];
+
 async function cacheWritten(server, expected) {
   await until(async () => {
     const files = await fs.readdir(path.join(server.app, 'cache'));
@@ -241,6 +249,11 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     assert.equal(temporal.result.optimize, false);
     assert.equal(temporal.result.optimizer_instances, undefined);
 
+    // clafersg chooses Z3 for reals, and Z3 prints the Pareto front as Choco does
+    const bikeReal = await fs.readFile(path.join(serverSource, 'Examples', 'BikeReal.cfr'), 'utf8');
+    const real = await submit(server, 'smoke-real', bikeReal, { optimizerScope: '25', optimizerMaxInt: '127' });
+    assert.deepEqual(bikePoints(real.result), bikeFront);
+
     browser = await chromium.launch({ headless: true });
     context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, acceptDownloads: true });
     await context.tracing.start({ screenshots: true, snapshots: true });
@@ -309,6 +322,11 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     if (await modal.isVisible()) await modal.click();
     assert.deepEqual(points(await edit(paretoModel.replace('cost <= 3', 'cost <= 2'))), [[1,1],[2,2]]);
     await page.waitForFunction(() => document.querySelector('#instancecount')?.textContent === '2');
+    assert.deepEqual(bikePoints(await edit(bikeReal)), bikeFront);
+    await page.waitForFunction(() => document.querySelector('#instancecount')?.textContent === '6');
+    // the ranges of the objectives, total and then weight, which a Z3 run without Choco's text left undefined
+    assert.deepEqual(await page.locator('#goals input').evaluateAll(inputs => inputs.map(input => input.placeholder)),
+      ['282.5', '326.8525', '9.8', '11.05']);
     assert.deepEqual(pageErrors, []);
     await page.screenshot({ path: path.join(output, 'browser.png'), fullPage: true });
   } catch (error) {
