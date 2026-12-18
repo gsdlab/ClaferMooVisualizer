@@ -204,6 +204,12 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     const edited = await submit(server, 'smoke-edited', paretoModel.replace('cost <= 3', 'cost <= 2'));
     assert.equal(edited.result.optimizer_from_cache, false);
     assert.deepEqual(points(edited.result), [[1,1],[2,2]]);
+    // the explicit backends give the same front, each cached apart from auto's
+    for (const optimizationBackend of ['choco_only_moo', 'z3_moo']) {
+      const chosen = await submit(server, 'smoke-' + optimizationBackend.replaceAll('_', '-'), paretoModel, { optimizationBackend });
+      assert.equal(chosen.result.optimizer_from_cache, false, optimizationBackend);
+      assert.deepEqual(points(chosen.result), [[1,1],[2,2],[3,3]], optimizationBackend);
+    }
 
     const importedModel = '//# OPTIONS --import=Examples/SmokeBase.cfr\nProduct : Base\n<< minimize Product.cost >>\n<< maximize Product.gain >>\n';
     await fs.writeFile(path.join(server.app, 'Examples', 'SmokeBase.cfr'), 'abstract Base\n  cost -> integer = 1\n  gain -> integer = 1\n');
