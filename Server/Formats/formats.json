@@ -37,6 +37,7 @@
             "file_suffix": ".als",
             "compiler_mode": "alloy",
             "compiler_args": [],
+            "compiler_run": "alloy",
             "shows_compilation_errors" : "false",
             "display_element": "textarea"
         },
