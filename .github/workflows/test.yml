@@ -1,0 +1,38 @@
+# The shared platform tests. The real server and browser smoke test with the Java tools
+# (npm run test:smoke) runs in the integration CI of the clafer-tools repository, which
+# tests the projects together at the revisions its submodule pointers name.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Use HTTPS for GitHub submodules
+        run: git config --global url."https://github.com/".insteadOf "git@github.com:"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: Server/package-lock.json
+      - name: Shared platform tests
+        working-directory: Server
+        run: |
+          npm ci
+          npm test
