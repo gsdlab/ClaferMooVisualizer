@@ -2,6 +2,9 @@
 
 Minor release with Clafer 0.6.1.
 
+* A model with decimals compiles and optimizes, e.g., the Bike example: the Alloy output, which cannot express decimals, is compiled in its own run, so its failure only leaves the Alloy view empty.
+* The output shows the compiler as `claferc`.
+
 * Use the updated shared startup script to check Java `claferc` and `clafersg`, then launch the server under Supervisor from any working directory without probing the retired executables.
 
 * Add real server and Chromium smoke coverage with Java tools and Haskell compilation blocked: compilation formats, Pareto optimization, imports, cache invalidation and bypass, quality filters, linked variant selection, exports and instance reimport, error recovery, and unsupported temporal input.

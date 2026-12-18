@@ -229,6 +229,13 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     assert.deepEqual(points(recovered.result), [[1,1],[2,2],[3,3]]);
     const unsat = await submit(server, 'smoke-unsat', paretoModel + '[ no Product ]\n');
     assert.deepEqual(points(unsat.result), []);
+    // Alloy cannot express decimals: only its own output fails, and Choco optimizes the model
+    const decimal = await submit(server, 'smoke-decimal', 'Product ?\n  cost -> decimal = 1.5\n<< min Product.cost >>\n', { useCache: '' });
+    const decimalFormats = Object.fromEntries(decimal.compilation.compiled_formats.map(value => [value.id, value]));
+    assert.equal(decimalFormats.alloy.message, 'compile_error');
+    assert.equal(decimalFormats.json.message, 'OK');
+    assert.equal(decimal.result.optimizer_message, 'Backend successfully executed');
+    assert.match(decimal.result.optimizer_instances, /=== Instance 1 Begin ===/);
     const temporal = await submit(server, 'smoke-temporal', 'A ?\n[ X some A ]\n');
     assert.equal(temporal.result.temporal, true);
     assert.equal(temporal.result.optimize, false);

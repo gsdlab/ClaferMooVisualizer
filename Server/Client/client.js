@@ -92,7 +92,7 @@ function getConfiguration()
     		"onPoll" : function(module, responseObject){
 		        if (responseObject.args)
 		        {
-		            module.host.print("ClaferMooVisualizer> clafer " + responseObject.args + "\n");
+		            module.host.print("ClaferMooVisualizer> claferc " + responseObject.args + "\n");
 		        }
 
                 if (responseObject.ig_args)
