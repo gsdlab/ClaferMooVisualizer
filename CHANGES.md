@@ -2,6 +2,7 @@
 
 Minor release with Clafer 0.6.1.
 
+* The optimization backends are `clafersg (auto)`, which chooses Choco for static models and Z3 for static models with reals or doubles, and `clafersg (Choco)` and `clafersg (Z3)`, which select a backend. Z3 has no maximum integer: its integers are unbounded.
 * A model with decimals compiles and optimizes, e.g., the Bike example: the Alloy output, which cannot express decimals, is compiled in its own run, so its failure only leaves the Alloy view empty.
 * The output shows the compiler as `claferc`.
 * Example `BikeReal.cfr`: the bike with real costs and weights, which clafersg optimizes with Z3. It needs a clafersg whose Z3 backend prints `--moo` instances as Choco does (gsdlab/chocosolver, 0.6.1); otherwise the variants have no objective values.
