@@ -111,11 +111,11 @@ A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). 
 
 `clafer --version`
 
-> `Clafer v0.6.0.2026-11-29`
+> `Clafer v0.6.1.2026-12-22`
 
 `clafersg --version`
 
-> `clafersg v0.6.0.2026-11-29`
+> `clafersg v0.6.1.2026-12-22`
 
 `java -version`
 
@@ -166,3 +166,18 @@ Need help?
 
 * Visit [language's website](http://clafer.org).
 * Report issues to [issue tracker](https://github.com/gsdlab/ClaferMooVisualizer/issues)
+
+### Java compiler (0.6.1)
+
+The server uses `claferc` from the Clafer Tools 0.6.1 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
+
+The `clafersg` backend reads `.cfr` directly, so it requires no generated JavaScript. Optional `claferIG` backends retain their existing installation requirements.
+
+
+### Java server smoke coverage
+
+The smoke suite starts the real Express server, Java compiler and optimizer, and Chromium browser. It checks compilation formats, Pareto points, imported models, cache hits, invalidation and bypass, quality filters, linked variant selection, exports and instance reimport, and recovery from invalid or unsatisfiable input. Temporal input is checked against the application's existing restriction; optional legacy backends are outside this Java workflow.
+
+Install Java 21+, Node 24+ and Graphviz, and keep the `claferc` and `clafersg` launchers with their companion jars. From `Server`, run `npm ci` and `npx playwright install --with-deps chromium`, then `CLAFER_TOOLS=/path/to/java-tools npm run test:smoke`. `npm test` runs the shared platform tests. CI runs `npm test` on every pull request; the smoke suite runs in the integration CI of the `clafer-tools` repository, with the Java tools at the revision its submodule pointers name.
+
+CI builds a pinned Java toolchain. The server's isolated command path contains a tested Haskell-compiler trap; any attempt to use it fails the test. Browser traces, screenshots and server logs are retained for diagnosis. Update the workflow's Java revision deliberately when testing a newer toolchain.

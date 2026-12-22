@@ -1,0 +1,30 @@
+// The bike of Bike.cfr with real costs and weights. Reals are exact: Z3 solves a static model
+// with reals, which clafersg chooses for it, and prints their values as decimals, or as exact
+// fractions such as 1/3 when they have no finite decimal expansion. sum does not take reals, so
+// the totals add the optional features one by one.
+
+abstract Feature
+    cost -> real
+    weight -> real
+
+abstract Bike
+    Light : Feature ?
+        [ cost = 19.99 ]
+        [ weight = 0.25 ]
+    Rack : Feature ?
+        [ cost = 34.5 ]
+        [ weight = 1.2 ]
+    Bell : Feature ?
+        [ cost = 4.75 ]
+        [ weight = 0.05 ]
+    Frame : Feature
+        [ cost = 250 ]
+        [ weight = 9.8 ]
+    total -> real = (Frame.cost + (if some Light then Light.cost else 0) + (if some Rack then Rack.cost else 0) + (if some Bell then Bell.cost else 0)) * 1.13
+    weight -> real = Frame.weight + (if some Light then Light.weight else 0) + (if some Rack then Rack.weight else 0) + (if some Bell then Bell.weight else 0)
+    [ total <= 340 ]
+
+aBike : Bike
+
+<< max aBike.total >>
+<< min aBike.weight >>

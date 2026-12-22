@@ -108,7 +108,9 @@ function preprocessMOOResult(result, host)
     dataSource.instancesXML = instancesXMLText;
     //dataSource.claferXML = abstractXMLText;
 
-    dataSource.claferJSON = JSON.parse(host.storage.claferJSON);
+    dataSource.claferJSON = typeof abstractJSONText === "string"
+        ? JSON.parse(abstractJSONText)
+        : abstractJSONText;
     dataSource.unparsedInstances = instances;	
 
     if (!host.storage.evolutionController.existingData)

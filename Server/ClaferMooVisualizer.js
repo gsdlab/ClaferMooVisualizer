@@ -208,6 +208,8 @@ function runOptimization(process)
         }
     }
 
+    var source_contents = file_contents;
+
     // the cache is keyed by the whole model, its imports included, which its rich explicit model has
     for (var j = 0; j < process.compiled_formats.length; j++)
     {
@@ -226,7 +228,19 @@ function runOptimization(process)
     if (process.cacheEnabled)
     {
         var cache_folder = __dirname + "/cache/";
-        var hash = crypto.createHash('md5').update(file_contents).digest("hex");
+        // Solver settings and source //# OPTIONS change the feasible set and Pareto front.
+        // Version the key so caches made without those settings are not reused.
+        var cacheInput = JSON.stringify({
+            version: 2,
+            source: source_contents,
+            model: file_contents,
+            backend: backend,
+            maxInt: process.optimizerMaxInt || "",
+            scope: process.optimizerScope || "",
+            cores: process.optimizerCores || "",
+            limit: process.optimizerLimit || ""
+        });
+        var hash = crypto.createHash('md5').update(cacheInput).digest("hex");
         var cache_file_name = cache_folder + hash + "_" + process.optimization_backend + ".json";
         process.cache_file_name = cache_file_name;
         core.logSpecific("Cache file name: " + process.cache_file_name, process.windowKey);                
@@ -280,54 +294,47 @@ function runOptimization(process)
     core.logSpecific(args, key);
     process.ig_args = toolPath.replace(__dirname, "") + " " + args.join(" ").replace(process.file, "file").replace(__dirname, "");
 
-    process.tool = spawn(toolPath, args, { cwd: process.folder });
+    var target = process;
+    var tool = spawn(toolPath, args, { cwd: target.folder });
+    target.tool = tool;
 
-    process.tool.stdin.on('error', function (err){
+    tool.stdin.on('error', function (err){
         core.logSpecific('Could not write to the backend: ' + err.message, key);
     });
 
-    process.tool.on('error', function (err){
+    tool.on('error', function (err){
         core.logSpecific('ERROR: Cannot run the chosen backend. Please check whether it is installed and accessible.', key);
-        var process = core.getProcess(key);
-        if (process != null)
+        if (core.getProcess(key) === target && target.tool === tool)
         {
-            process.result = '{"message": "' + core.escapeJSON("Error: Cannot run the chosen backend") + '"}';
-            process.completed = true;
-            process.tool = null;
+            target.result = '{"message": "' + core.escapeJSON("Error: Cannot run the chosen backend") + '"}';
+            target.completed = true;
+            target.tool = null;
         }
     });
 
-    process.tool.stdout.on("data", function (data)
+    tool.stdout.on("data", function (data)
     {
-        var process = core.getProcess(key);
-        if (process != null)
+        if (core.getProcess(key) === target && target.tool === tool && !target.completed)
         {
-            if (!process.completed)
-            {
-                process.freshData += data;
-            }
+            target.freshData += data;
         }
     });
 
-    process.tool.stderr.on("data", function (data)
+    tool.stderr.on("data", function (data)
     {
-        var process = core.getProcess(key);
-        if (process != null)
+        if (core.getProcess(key) === target && target.tool === tool && !target.completed)
         {
-            if (!process.completed){
-                process.freshError += data;
-            }
+            target.freshError += data;
         }
     });
 
-    process.tool.on("close", function (code)
+    tool.on("close", function (code)
     {
-        var process = core.getProcess(key);
-        if (process != null)
+        if (core.getProcess(key) === target && target.tool === tool)
         {
-            process.mode_completed = true;
-            process.code = code;
-            process.tool = null;
+            target.mode_completed = true;
+            target.code = code;
+            target.tool = null;
         }                
     });
 }
@@ -345,7 +352,7 @@ server.post('/upload', /*commandMiddleware,*/ function(req, res, next)
         }
 
         var options = [req.body.optimizerMaxInt, req.body.optimizerScope, req.body.optimizerCores, req.body.optimizerLimit];
-        if (!options.every(core.isOptionalInteger) || (req.body.fileExt != ".data" && !core.getBackend(req.body.optimizationBackend)))
+        if (!options.every(core.isOptionalInteger) || (req.body.fileExt != ".data" && req.body.optimize && !core.getBackend(req.body.optimizationBackend)))
         {
             core.logSpecific("Rejected: invalid optimization options", req.body.windowKey);
             res.writeHead(400, { "Content-Type": "text/plain"});
@@ -423,12 +430,17 @@ server.post('/upload', /*commandMiddleware,*/ function(req, res, next)
 
             if (loadExampleInEditor)
                 process.model = file_contents;
+            else
+                process.model = "";
 
             process.optimization_backend = req.body.optimizationBackend;
 
             lib.runClaferCompiler(req.body.windowKey, specifiedArgs, genericArgs, function()
             {
-                process.mode_completed = true;
+                if (core.getProcess(req.body.windowKey) === process)
+                {
+                    process.mode_completed = true;
+                }
             });
 
             core.timeoutProcessSetPing(process);
@@ -476,9 +488,18 @@ server.post('/poll', /*pollingMiddleware,*/ function(req, res, next)
 //                console.log("COMPLETED COMPILER");
 
                 var jsonObj = new Object();
-                var temporal = lib.isTemporalModel(process);
+                var compilerResult = JSON.parse(process.compiler_result);
+                var compilationFailed = compilerResult.message !== "Success";
+                var temporal = !compilationFailed && lib.isTemporalModel(process);
 
-                if (temporal)
+                if (compilationFailed)
+                {
+                    process.optimize = false;
+                    jsonObj.model = process.model;
+                    jsonObj.compilation_failed = true;
+                    jsonObj.message = compilerResult.message;
+                }
+                else if (temporal)
                 {
                     process.optimize = false;
                     jsonObj.model = process.model;
@@ -509,8 +530,11 @@ server.post('/poll', /*pollingMiddleware,*/ function(req, res, next)
 
                 
                 core.logSpecific(process.file + '.json', process.windowKey);
-                var json = fs.readFileSync(process.file + '.json');
-                jsonObj.compiler_claferJSON = json.toString();
+                // Consume this compilation's collected output, never a stale or
+                // missing file from an earlier request after a compile error.
+                var jsonFormat = process.compiled_formats.find(function(format) { return format.id === "json"; });
+                jsonObj.compiler_claferJSON = !compilationFailed && jsonFormat && jsonFormat.message === "OK"
+                    ? jsonFormat.result : "";
 
                 process.compiler_args = "";
                 res.writeHead(200, { "Content-Type": "application/json"});
@@ -570,16 +594,24 @@ server.post('/poll', /*pollingMiddleware,*/ function(req, res, next)
 
                         if (process.cacheEnabled && !process.loadedFromCache) // caching the results
                         {
-                            fs.writeFile(process.cache_file_name, data_result, function(err)
+                            fs.mkdir(path.dirname(process.cache_file_name), { recursive: true }, function(mkdirErr)
                             {
-                                if (err)
+                                if (mkdirErr)
                                 {
-                                    core.logSpecific("Could not write cache: " + process.cache_file_name, process.windowKey);                    
+                                    core.logSpecific("Could not create cache directory: " + mkdirErr.message, process.windowKey);
+                                    return;
                                 }
-                                else
+                                fs.writeFile(process.cache_file_name, data_result, function(err)
                                 {
-                                    core.logSpecific("The cache file successfully saved: " + process.cache_file_name, process.windowKey);
-                                }
+                                    if (err)
+                                    {
+                                        core.logSpecific("Could not write cache: " + process.cache_file_name, process.windowKey);                    
+                                    }
+                                    else
+                                    {
+                                        core.logSpecific("The cache file successfully saved: " + process.cache_file_name, process.windowKey);
+                                    }
+                                });
                             });
                         }
                     }

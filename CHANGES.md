@@ -1,3 +1,19 @@
+##### ClaferMooVisualizer Version 0.6.1, Dec 22, 2026
+
+Minor release with Clafer 0.6.1.
+
+* The optimization backends are `clafersg (auto)`, which chooses Choco for static models and Z3 for static models with reals or doubles, and `clafersg (Choco)` and `clafersg (Z3)`, which select a backend. Z3 has no maximum integer: its integers are unbounded.
+* A model with decimals compiles and optimizes, e.g., the Bike example: the Alloy output, which cannot express decimals, is compiled in its own run, so its failure only leaves the Alloy view empty.
+* The output shows the compiler as `claferc`.
+* Example `BikeReal.cfr`: the bike with real costs and weights, which clafersg optimizes with Z3. It needs a clafersg whose Z3 backend prints `--moo` instances as Choco does (gsdlab/chocosolver, 0.6.1); otherwise the variants have no objective values.
+
+* Use the updated shared startup script to check Java `claferc` and `clafersg`, then launch the server under Supervisor from any working directory without probing the retired executables.
+
+* Add real server and Chromium smoke coverage with Java tools and Haskell compilation blocked: compilation formats, Pareto optimization, imports, cache invalidation and bypass, quality filters, linked variant selection, exports and instance reimport, error recovery, and unsupported temporal input.
+* Include solver bounds, source `//# OPTIONS`, and backend configuration in Pareto cache keys so changing optimization settings cannot reuse results computed under different bounds.
+* Report failed compilation without reading missing JSON or starting optimization, allow compile-only submissions without a selected optimizer, keep editor contents and model objectives intact when reimporting `.data` instances, and isolate optimizer/compiler callbacks per session.
+* Compile models with Java `claferc` and check that compiler at startup, through the updated shared platform. The server configuration can select `clafer` explicitly for a legacy installation.
+
 ##### ClaferMooVisualizer Version 0.6.0, Nov 29, 2026
 
 Minor release with Clafer 0.6.0.

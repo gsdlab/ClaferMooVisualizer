@@ -1,11 +1,12 @@
 {
   "name": "ClaferMooVisualizer",
   "description": "A web-based GUI for visualization and exploration of optimal variants",
-  "version": "0.6.0",
-  "release_date": "2026-11-29",
+  "version": "0.6.1",
+  "release_date": "2026-12-22",
   "private": true,
   "scripts": {
-    "test": "node --test \"commons/test/*.test.js\""
+    "test": "node --test \"commons/test/*.test.js\"",
+    "test:smoke": "node --test test/java-server.test.js"
   },
   "dependencies": {
     "ace-builds": "1.45.2",
@@ -16,6 +17,7 @@
     "multer": "2.5.0"
   },
   "devDependencies": {
-    "jsdom": "31.0.0"
+    "jsdom": "31.0.0",
+    "playwright": "1.66.0"
   }
 }

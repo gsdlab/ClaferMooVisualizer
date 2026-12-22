@@ -92,7 +92,7 @@ function getConfiguration()
     		"onPoll" : function(module, responseObject){
 		        if (responseObject.args)
 		        {
-		            module.host.print("ClaferMooVisualizer> clafer " + responseObject.args + "\n");
+		            module.host.print("ClaferMooVisualizer> claferc " + responseObject.args + "\n");
 		        }
 
                 if (responseObject.ig_args)
@@ -124,10 +124,16 @@ function getConfiguration()
 
     		},
     		"onCompleted" : function(module, responseObject){
-		        if (responseObject.model != "")
+		        if (responseObject.model)
 		        {
 		            module.editor.getSession().setValue(responseObject.model);
 		        }
+
+                if (responseObject.compilation_failed)
+                {
+                    module.host.storage.claferJSON = null;
+                    return onError(module, "compile_error", null, null);
+                }
 
                 if (responseObject.temporal)
                 {

@@ -1,7 +1,7 @@
 // A bike with decimal costs and weights. Decimals have a fixed number of fractional
 // digits, the most fractional digits of the literals, here 2 (--decimal-digits in
 // //# OPTIONS overrides it). decimal * decimal and divisions with a decimal round half
-// away from zero. Decimals need the Choco-based backend (Clafer 0.5.5).
+// away from zero. Choco and Z3 optimize decimals, Alloy does not; clafersg chooses Choco.
 
 abstract Feature
     cost -> decimal

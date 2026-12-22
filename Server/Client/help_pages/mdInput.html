@@ -18,7 +18,7 @@ From this window, you can upload your <i>.cfr</i> file, select a predefined exam
 	This is useful for using examples as a reference.</li>
 <li>Use the buttons "<button>URL</button>" and "<button>import</button>" next to the example selector to copy the URL of the selected example, e.g., to import it into a model elsewhere with <code>//# OPTIONS --import=</code><i>URL</i>, or the line <code>//# OPTIONS --import=Examples/</code><i>example</i><code>.cfr</code>, which imports it into a model in this tool.</li>
 <li>Use the button "<span><input type="submit" value="Optimize"></span>" directly above the source code editor to optimize the model from the editor.</li>
-<li>Use the "Optimization backend: <select><option value="">Choco-based (IG + MOO)</option><select>" drop down to select among various backends: Choco-based, or Z3-based ones.</li>
+<li>Use the "Optimization backend: <select><option value="">clafersg (auto)</option><select>" drop down to select the backend: clafersg (auto), which chooses Choco, or Z3 for a model with reals or doubles; clafersg (Choco); or clafersg (Z3).</li>
 <li>Use various specific to the backends settings like the number of cores or number of instances, if needed.</li>
 </ul>
 <a href="intro.html" class="local">Return to Welcome page</a>
