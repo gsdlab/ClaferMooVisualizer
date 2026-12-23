@@ -9,6 +9,9 @@ const { spawn, spawnSync } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
 const { chromium } = require('playwright');
 
+// The tools are released together, with the same version.
+const { version } = require('../package.json');
+
 const serverSource = path.resolve(__dirname, '..');
 const output = path.join(serverSource, 'test-results', 'java-server');
 
@@ -186,8 +189,8 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
   let page;
   try {
     const init = await (await server.request('/initdata')).json();
-    assert.match(init.versions, /claferc v0\.6\.1/);
-    assert.match(init.versions, /clafersg v0\.6\.1/);
+    assert.ok(init.versions.includes(`claferc v${version}.`), init.versions);
+    assert.ok(init.versions.includes(`clafersg v${version}.`), init.versions);
     const first = await submit(server, 'smoke-front', paretoModel);
     const formats = successful(first.compilation);
     assert.deepEqual(points(first.result), [[1,1],[2,2],[3,3]]);
