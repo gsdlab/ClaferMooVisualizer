@@ -6,25 +6,11 @@
             "tooltip": "The Clafer solution generator chooses the backend: Choco 6 for static models, and Z3 for static models with reals or doubles; both find the Pareto front and return structured instances",
             "accepted_format": "clafer_source",
             "tool": "clafersg",
-            "tool_args": [
-                "--file=$filepath$",
-                "--moo",
-                "--json"
-            ],
-            "tool_version_args": [
-                "--version"
-            ],
+            "tool_args": ["--file=$filepath$", "--moo", "--json"],
+            "tool_version_args": ["--version"],
             "optimization_options": {
-                "set_int_scope": {
-                    "label": "Max. int.:",
-                    "argument": "--maxint=$value$",
-                    "default_value": 127
-                },
-                "set_default_scope": {
-                    "label": "Def. scopes:",
-                    "argument": "--scope=$value$",
-                    "default_value": 25
-                }
+                "set_int_scope" : {"label": "Max. int.:", "argument": "--maxint=$value$", "default_value": 127},
+                "set_default_scope" : {"label": "Def. scopes:", "argument": "--scope=$value$", "default_value": 25}
             }
         },
         {
@@ -33,26 +19,11 @@
             "tooltip": "The multi-objective optimizer based on the Choco 6 CSP solver, for static models with integers and decimals",
             "accepted_format": "clafer_source",
             "tool": "clafersg",
-            "tool_args": [
-                "--backend=choco",
-                "--file=$filepath$",
-                "--moo",
-                "--json"
-            ],
-            "tool_version_args": [
-                "--version"
-            ],
+            "tool_args": ["--backend=choco", "--file=$filepath$", "--moo", "--json"],
+            "tool_version_args": ["--version"],
             "optimization_options": {
-                "set_int_scope": {
-                    "label": "Max. int.:",
-                    "argument": "--maxint=$value$",
-                    "default_value": 127
-                },
-                "set_default_scope": {
-                    "label": "Def. scopes:",
-                    "argument": "--scope=$value$",
-                    "default_value": 25
-                }
+                "set_int_scope" : {"label": "Max. int.:", "argument": "--maxint=$value$", "default_value": 127},
+                "set_default_scope" : {"label": "Def. scopes:", "argument": "--scope=$value$", "default_value": 25}
             }
         },
         {
@@ -61,21 +32,10 @@
             "tooltip": "The multi-objective optimizer based on the Z3 SMT solver, for static models with integers, decimals, reals and doubles; its integers are unbounded",
             "accepted_format": "clafer_source",
             "tool": "clafersg",
-            "tool_args": [
-                "--backend=z3",
-                "--file=$filepath$",
-                "--moo",
-                "--json"
-            ],
-            "tool_version_args": [
-                "--version"
-            ],
+            "tool_args": ["--backend=z3", "--file=$filepath$", "--moo", "--json"],
+            "tool_version_args": ["--version"],
             "optimization_options": {
-                "set_default_scope": {
-                    "label": "Def. scopes:",
-                    "argument": "--scope=$value$",
-                    "default_value": 25
-                }
+                "set_default_scope" : {"label": "Def. scopes:", "argument": "--scope=$value$", "default_value": 25}
             }
         }
     ]
