@@ -495,7 +495,9 @@ function onError(module, statusText, response, xhr)
     else if (statusText == "malformed_instance")
         errorRecord = {
             "caption": "Malformed instance data received from the optimizer",
-            "body": "An unhandled exception may have occured during the optimizer execution. Please verify your input file: check syntax and integer ranges."
+            "body": (response && response.responseText)
+                ? response.responseText
+                : "An unhandled exception may have occured during the optimizer execution. Please verify your input file: check syntax and integer ranges."
         };
     else if (statusText == "empty_instances")
         errorRecord = {

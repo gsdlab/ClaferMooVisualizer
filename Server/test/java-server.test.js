@@ -170,19 +170,23 @@ function numeric(value) {
     const [n, d = '1'] = value.exact.split('/');
     return Number(n) / Number(d);
   }
+  if (value && value.type === 'bv') return Number(value.unsigned ?? value.hex);
   return Number(value);
+}
+function declaration(node) {
+  return node.declarationUid ?? node.uid.replace(/\$[0-9]+$/, '');
 }
 function points(result) {
   return solutions(result).map(model => {
     const nodes = descendants(model);
-    return ['cost', 'gain'].map(uid => numeric(nodes.find(n => n.declarationUid === uid).value));
+    return ['cost', 'gain'].map(uid => numeric(nodes.find(n => declaration(n) === uid).value));
   }).sort((a,b) => a[0] - b[0]);
 }
 
 function bikePoints(result) {
   return solutions(result).map(model => {
     const nodes = descendants(model);
-    return ['total', 'Bike__weight'].map(uid => numeric(nodes.find(n => n.declarationUid === uid).value));
+    return ['total', 'Bike__weight'].map(uid => numeric(nodes.find(n => declaration(n) === uid).value));
   }).sort((a,b) => a[0] - b[0]);
 }
 const bikeFront = [[282.5,9.8],[287.8675,9.85],[305.0887,10.05],[310.4562,10.1],[321.485,11],[326.8525,11.05]];
