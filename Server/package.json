@@ -5,7 +5,7 @@
   "release_date": "2026-12-23",
   "private": true,
   "scripts": {
-    "test": "node --test \"commons/test/*.test.js\"",
+    "test": "node --test \"commons/test/*.test.js\" test/preprocess.test.js",
     "test:smoke": "node --test test/java-server.test.js"
   },
   "dependencies": {

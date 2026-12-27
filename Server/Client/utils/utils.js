@@ -54,7 +54,7 @@ function preprocessMOOResult(result, host)
             }
             
 //            var parser = new InstanceConverter(result.optimizer_instances);
-            instances += result.optimizer_instances;//parser.convertFromClaferIGOutputToClaferMoo(host.storage.evolutionController.existingData.claferXML);            
+            instances += (instances && !instances.endsWith("\n") ? "\n" : "") + result.optimizer_instances;//parser.convertFromClaferIGOutputToClaferMoo(host.storage.evolutionController.existingData.claferXML);            
            // abstractXMLText = host.storage.evolutionController.existingData.claferXML;
             abstractJSONText = host.storage.evolutionController.existingData.claferJSON;
             
@@ -67,7 +67,17 @@ function preprocessMOOResult(result, host)
 	}
 
   var converter = new InstanceConverter(instances);
-  var instancesXMLText = converter.convertFromClaferMooOutputToXML(null);
+  var instancesXMLText;
+  try
+  {
+      instancesXMLText = converter.convertFromClaferMooOutputToXML(null);
+  }
+  catch (e)
+  {
+      var detail = e && e.message ? e.message : String(e);
+      host.findModule("mdInput").handleError({ responseText: detail }, "malformed_instance", null);
+      return false;
+  }
 
   var extraText = converter.residualExtraText;
   host.print("ClaferMooVisualizer> Backend output:\n");

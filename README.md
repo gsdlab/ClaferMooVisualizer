@@ -181,3 +181,12 @@ The smoke suite starts the real Express server, Java compiler and optimizer, and
 Install Java 21+, Node 24+ and Graphviz, and keep the `claferc` and `clafersg` launchers with their companion jars. From `Server`, run `npm ci` and `npx playwright install --with-deps chromium`, then `CLAFER_TOOLS=/path/to/java-tools npm run test:smoke`. `npm test` runs the shared platform tests. CI runs `npm test` on every pull request; the smoke suite runs in the integration CI of the `clafer-tools` repository, with the Java tools at the revision its submodule pointers name.
 
 CI builds a pinned Java toolchain. The server's isolated command path contains a tested Haskell-compiler trap; any attempt to use it fails the test. Browser traces, screenshots and server logs are retained for diagnosis. Update the workflow's Java revision deliberately when testing a newer toolchain.
+
+### Instance data compatibility
+
+Generate new instance uploads with `clafersg --json` (add `--moo` for optimal
+variants). JSON format 2 carries `declarationUid` separately from the displayed
+instance ID, so inherited features and objectives remain associated with the
+correct declarations. The updated application also accepts legacy JSON and
+legacy instance text. New human-readable short-name text is for display; use
+JSON when saving instances for upload.
