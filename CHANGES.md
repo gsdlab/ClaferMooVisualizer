@@ -1,3 +1,9 @@
+##### ClaferMooVisualizer Version 0.7.0, Dec 31, 2026
+
+Minor release with Clafer 0.7.0.
+
+* Read optimal variants through structured instance output with explicit declaration IDs. Qualified instance names no longer interfere with feature, quality or objective lookup. Selected variants retain their original representation when exported, and legacy instance uploads remain supported ([chocosolver#152](https://github.com/gsdlab/chocosolver/issues/152)). Requires the coordinated solver and shared web platform updates.
+
 ##### ClaferMooVisualizer Version 0.6.1, Dec 22, 2026
 
 Minor release with Clafer 0.6.1.

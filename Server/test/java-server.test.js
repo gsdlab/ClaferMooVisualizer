@@ -9,6 +9,9 @@ const { spawn, spawnSync } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
 const { chromium } = require('playwright');
 
+// The tools are released together, with the same version.
+const { version } = require('../package.json');
+
 const serverSource = path.resolve(__dirname, '..');
 const output = path.join(serverSource, 'test-results', 'java-server');
 
@@ -157,17 +160,34 @@ function successful(compilation) {
   return formats;
 }
 
+function solutions(result) {
+  assert.equal(result.optimizer_message, 'Backend successfully executed', result.compiler_message);
+  return result.optimizer_instances.split(/\r?\n/).filter(line => line.startsWith('{')).map(JSON.parse);
+}
+function descendants(node) { return (node.elements || []).flatMap(c => [c, ...descendants(c)]); }
+function numeric(value) {
+  if (value && value.type === 'real') {
+    const [n, d = '1'] = value.exact.split('/');
+    return Number(n) / Number(d);
+  }
+  if (value && value.type === 'bv') return Number(value.unsigned ?? value.hex);
+  return Number(value);
+}
+function declaration(node) {
+  return node.declarationUid ?? node.uid.replace(/\$[0-9]+$/, '');
+}
 function points(result) {
-  assert.equal(result.optimizer_message, 'Backend successfully executed');
-  return [...result.optimizer_instances.matchAll(/cost -> int = (\d+)\s+gain -> int = (\d+)/g)]
-    .map(match => [Number(match[1]), Number(match[2])]).sort((a,b) => a[0] - b[0]);
+  return solutions(result).map(model => {
+    const nodes = descendants(model);
+    return ['cost', 'gain'].map(uid => numeric(nodes.find(n => declaration(n) === uid).value));
+  }).sort((a,b) => a[0] - b[0]);
 }
 
-// The Pareto front of Examples/BikeReal.cfr: its total cost and weight, which Z3 prints as Choco does
 function bikePoints(result) {
-  assert.equal(result.optimizer_message, 'Backend successfully executed', result.compiler_message);
-  return [...result.optimizer_instances.matchAll(/total -> real = ([0-9.]+) \n  Bike__weight -> real = ([0-9.]+) /g)]
-    .map(match => [Number(match[1]), Number(match[2])]).sort((a,b) => a[0] - b[0]);
+  return solutions(result).map(model => {
+    const nodes = descendants(model);
+    return ['total', 'Bike__weight'].map(uid => numeric(nodes.find(n => declaration(n) === uid).value));
+  }).sort((a,b) => a[0] - b[0]);
 }
 const bikeFront = [[282.5,9.8],[287.8675,9.85],[305.0887,10.05],[310.4562,10.1],[321.485,11],[326.8525,11.05]];
 
@@ -186,8 +206,8 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
   let page;
   try {
     const init = await (await server.request('/initdata')).json();
-    assert.match(init.versions, /claferc v0\.6\.1/);
-    assert.match(init.versions, /clafersg v0\.6\.1/);
+    assert.ok(init.versions.includes(`claferc v${version}.`), init.versions);
+    assert.ok(init.versions.includes(`clafersg v${version}.`), init.versions);
     const first = await submit(server, 'smoke-front', paretoModel);
     const formats = successful(first.compilation);
     assert.deepEqual(points(first.result), [[1,1],[2,2],[3,3]]);
@@ -249,7 +269,7 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     assert.equal(decimalFormats.alloy.message, 'compile_error');
     assert.equal(decimalFormats.json.message, 'OK');
     assert.equal(decimal.result.optimizer_message, 'Backend successfully executed');
-    assert.match(decimal.result.optimizer_instances, /=== Instance 1 Begin ===/);
+    assert.ok(solutions(decimal.result).length > 0);
     const temporal = await submit(server, 'smoke-temporal', 'A ?\n[ X some A ]\n');
     assert.equal(temporal.result.temporal, true);
     assert.equal(temporal.result.optimize, false);
@@ -298,7 +318,7 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     const selectedReady = page.waitForEvent('download');
     await page.locator('#saveSelected').click();
     const selected = await fs.readFile(await (await selectedReady).path(), 'utf8');
-    assert.equal([...selected.matchAll(/Product/g)].length, 2);
+    assert.equal(selected.trim().split(/\r?\n/).filter(Boolean).map(JSON.parse).length, 2);
     await page.locator('#clearSelection').click();
     await page.waitForFunction(() => document.querySelectorAll('#table th.instance-id.selected').length === 0);
     const downloadReady = page.waitForEvent('download');
