@@ -1,4 +1,4 @@
-##### ClaferMooVisualizer Version 0.6.2, Unreleased
+##### ClaferMooVisualizer Version 0.6.2, Dec 31, 2026
 
 Minor release with Clafer 0.6.2.
 

@@ -111,11 +111,11 @@ A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). 
 
 `clafer --version`
 
-> `Clafer v0.6.2.2026-12-23`
+> `Clafer v0.6.2.2026-12-31`
 
 `clafersg --version`
 
-> `clafersg v0.6.2.2026-12-23`
+> `clafersg v0.6.2.2026-12-31`
 
 `java -version`
 
