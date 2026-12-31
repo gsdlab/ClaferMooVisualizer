@@ -111,11 +111,11 @@ A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). 
 
 `clafer --version`
 
-> `Clafer v0.6.2.2026-12-31`
+> `Clafer v0.7.0.2026-12-31`
 
 `clafersg --version`
 
-> `clafersg v0.6.2.2026-12-31`
+> `clafersg v0.7.0.2026-12-31`
 
 `java -version`
 
@@ -169,7 +169,7 @@ Need help?
 
 ### Java compiler (0.6.1)
 
-The server uses `claferc` from the Clafer Tools 0.6.2 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
+The server uses `claferc` from the Clafer Tools 0.7.0 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
 
 The `clafersg` backend reads `.cfr` directly, so it requires no generated JavaScript. Optional `claferIG` backends retain their existing installation requirements.
 
