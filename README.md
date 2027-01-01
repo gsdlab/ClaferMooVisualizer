@@ -1,13 +1,13 @@
 ClaferMooVisualizer
 ===================
 
-##### v0.5.5
+##### v0.7.0
 
 Visualizes a set of non-dominated optimal variants (Pareto Front) and allows for exploration and trade-off analysis.
-Read more in the paper [Visualization and Exploration of Optimal Variants in Product Line Engineering](http://gsd.uwaterloo.ca/publications/view/528). The current version can be used outside the product line domain: various design optimization problems, architecture exploration, packaging problems are supported.
+Read more in the paper [Visualization and Exploration of Optimal Variants in Product Line Engineering](https://doi.org/10.1145/2491627.2491647). The current version can be used outside the product line domain: various design optimization problems, architecture exploration, packaging problems are supported.
 
 ClaferMooVisualizer is part of Clafer Tools.
-Read more in the paper [Clafer Tools for Product Line Engineering](http://gsd.uwaterloo.ca/publications/view/519).
+Read more in the paper [Clafer Tools for Product Line Engineering](https://doi.org/10.1145/2499777.2499779).
 
 ### Live demo
 
@@ -37,8 +37,9 @@ The client-side is implemented using `JavaScript/HTML` and handles the visualiza
 Contributors
 ------------
 
-* [Alexandr Murashkin](http://gsd.uwaterloo.ca/amurashk). Original developer.
-* [Eldar Khalilov](http://gsd.uwaterloo.ca/ekhalilov). Developer. Upgrade to 0.4.2 (replace XML with JSON, test suites).
+* [Alexandr Murashkin](https://github.com/alex-murashkin). Original developer.
+* [Kacper Bąk](https://kacper.me/). Developer. Migration to the Java compiler and solver, browser tests.
+* [Eldar Khalilov](https://github.com/El-Khalilov). Developer. Upgrade to 0.4.2 (replace XML with JSON, test suites).
 * [Michał Antkiewicz](https://uwaterloo.ca/waterloo-intelligent-systems-engineering-lab/profiles/michal-antkiewicz). Research Engineer. Requirements, development, architecture, testing, technology transfer.
 * Neil Vincent Redman. co-op student Jan-Apr 2013. Many improvements.
 
@@ -47,8 +48,8 @@ Installation and running
 
 ### Dependencies for running
 
-* [Java Platform (JDK)](https://adoptium.net/) v17+
-* [Clafer](https://github.com/gsdlab/clafer) v0.5.5
+* [Java](https://adoptium.net/) 21 or later
+* [Clafer Tools](https://wiselab.uwaterloo.ca/clafer-tools-binary-distributions) 0.7.0: `claferc` and `clafersg`
   * can be from the binary distribution
 * [Node.js](https://nodejs.org/), tested with v26
 * Backends' dependencies must be satisfied. See the backend installation steps below.
@@ -67,11 +68,7 @@ git submodule update
 
 This will install the platform.
 
-When working with a branch other then `master`, you need to additionally checkout that branch (e.g., `develop`):
-
-```
-git submodule foreach git checkout develop
-```
+After switching to another branch or release tag, execute `git submodule update` again.
 
 
 3. Go to `<target directory>/ClaferMooVisualizer/Server` and execute
@@ -80,7 +77,7 @@ git submodule foreach git checkout develop
 
 This will download all the required `Node.js` modules.
 
-4. Install the backends `clafer`, `clafersg` into some location `<bin>` found on `PATH`. The backends in `Server/Backends/backends.json` run them from `PATH`.
+4. Install the backends `claferc`, `clafersg` into some location `<bin>` found on `PATH`. The backends in `Server/Backends/backends.json` run them from `PATH`.
 
 The fastest way is to unzip a binary distribution into the folder `<bin>`.
 
@@ -105,13 +102,13 @@ All URLs of the tool are relative, so a reverse proxy can serve it under a path,
 
 A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). Since a submitted model may come from anyone, the tool restricts its imports: only `.cfr` files: local files only from the tool's `Examples` folder (`--import=Examples/<file>.cfr`), and URLs only from public addresses and not served as web pages (e.g., `--import=https://example.org/models/design-space.cfr`). A model opened with `?claferFileURL=` imports relative to its URL, so a model next to it on the same server can be imported by its name; a server on a private address (e.g., a wiki on `localhost`) cannot serve imports. The buttons **URL** and **import** next to the example selector copy the selected example's URL (`<tool URL>/Examples/<file>.cfr`) and the line `//# OPTIONS --import=Examples/<file>.cfr`.
 
-2. Make sure `clafer`, `clafersg`, `node`, and `java` are in `PATH` environment variables, so they can be executed without any path prefixes.
+2. Make sure `claferc`, `clafersg`, `node`, and `java` are in `PATH` environment variables, so they can be executed without any path prefixes.
 
 3. Running the following commands should produce the following results or later version:
 
-`clafer --version`
+`claferc --version`
 
-> `Clafer v0.7.0.2026-12-31`
+> `claferc v0.7.0`
 
 `clafersg --version`
 
@@ -119,7 +116,7 @@ A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). 
 
 `java -version`
 
-> `openjdk version "17"`
+> `openjdk version "21"`
 
 `node -v`
 
@@ -156,10 +153,10 @@ Then you can go to any browser and type `http://localhost:[port]/` and open any 
 ### Important: Branches must correspond
 
 All related projects are following the *simultaneous release model*.
-The branch `master` contains releases, whereas the branch `develop` contains code under development.
-When building the tools, the branches should match.
-Releases from branches `master` are guaranteed to work well together.
-Development versions from branches `develop` should work well together but this might not always be the case.
+Releases are tagged with the same version number in the repositories of all the tools, and the branch `master`
+contains the latest release and the changes made since.
+When building the tools, check out the same release tag in all the repositories, or `master` in all of them.
+The releases are guaranteed to work well together.
 
 Need help?
 ==========
