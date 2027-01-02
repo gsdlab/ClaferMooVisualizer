@@ -263,7 +263,7 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     assert.deepEqual(points(recovered.result), [[1,1],[2,2],[3,3]]);
     const unsat = await submit(server, 'smoke-unsat', paretoModel + '[ no Product ]\n');
     assert.deepEqual(points(unsat.result), []);
-    // Alloy cannot express decimals: only its own output fails, and Choco optimizes the model
+    // Alloy cannot express decimals: only its own output fails, and Choco-solver optimizes the model
     const decimal = await submit(server, 'smoke-decimal', 'Product ?\n  cost -> decimal = 1.5\n<< min Product.cost >>\n', { useCache: '' });
     const decimalFormats = Object.fromEntries(decimal.compilation.compiled_formats.map(value => [value.id, value]));
     assert.equal(decimalFormats.alloy.message, 'compile_error');
@@ -275,7 +275,7 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     assert.equal(temporal.result.optimize, false);
     assert.equal(temporal.result.optimizer_instances, undefined);
 
-    // clafersg chooses Z3 for reals, and Z3 prints the Pareto front as Choco does
+    // clafersg chooses Z3 for reals, and Z3 prints the Pareto front as Choco-solver does
     const bikeReal = await fs.readFile(path.join(serverSource, 'Examples', 'BikeReal.cfr'), 'utf8');
     const real = await submit(server, 'smoke-real', bikeReal, { optimizerScope: '25', optimizerMaxInt: '127' });
     assert.deepEqual(bikePoints(real.result), bikeFront);
@@ -350,7 +350,7 @@ test('MooVisualizer optimizes, caches and displays Java results through the real
     await page.waitForFunction(() => document.querySelector('#instancecount')?.textContent === '2');
     assert.deepEqual(bikePoints(await edit(bikeReal)), bikeFront);
     await page.waitForFunction(() => document.querySelector('#instancecount')?.textContent === '6');
-    // the ranges of the objectives, total and then weight, which a Z3 run without Choco's text left undefined
+    // the ranges of the objectives, total and then weight, which a Z3 run without Choco-solver's text left undefined
     assert.deepEqual(await page.locator('#goals input').evaluateAll(inputs => inputs.map(input => input.placeholder)),
       ['282.5', '326.8525', '9.8', '11.05']);
     assert.deepEqual(pageErrors, []);

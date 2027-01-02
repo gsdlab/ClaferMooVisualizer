@@ -3,7 +3,7 @@
         {
             "id": "choco_moo",
             "label": "clafersg (auto)",
-            "tooltip": "The Clafer solution generator chooses the backend: Choco 6 for static models, and Z3 for static models with reals or doubles; both find the Pareto front and return structured instances",
+            "tooltip": "The Clafer solution generator chooses the backend: Choco-solver 6 for static models, and Z3 for static models with reals or doubles; both find the Pareto front and return structured instances",
             "accepted_format": "clafer_source",
             "tool": "clafersg",
             "tool_args": ["--file=$filepath$", "--moo", "--json"],
@@ -15,8 +15,8 @@
         },
         {
             "id": "choco_only_moo",
-            "label": "clafersg (Choco)",
-            "tooltip": "The multi-objective optimizer based on the Choco 6 CSP solver, for static models with integers and decimals",
+            "label": "clafersg (Choco-solver)",
+            "tooltip": "The multi-objective optimizer based on the Choco-solver 6 CSP library, for static models with integers and decimals",
             "accepted_format": "clafer_source",
             "tool": "clafersg",
             "tool_args": ["--backend=choco", "--file=$filepath$", "--moo", "--json"],
