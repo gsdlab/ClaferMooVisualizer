@@ -153,9 +153,9 @@ Then you can go to any browser and type `http://localhost:[port]/` and open any 
 ### Important: Branches must correspond
 
 All related projects are following the *simultaneous release model*.
-Releases are tagged with the same version number in the repositories of all the tools, and the branch `master`
+Releases are tagged with the same version number in the repositories of all the tools, and the branch `main`
 contains the latest release and the changes made since.
-When building the tools, check out the same release tag in all the repositories, or `master` in all of them.
+When building the tools, check out the same release tag in all the repositories, or `main` in all of them.
 The releases are guaranteed to work well together.
 
 Need help?
