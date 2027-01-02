@@ -6,6 +6,8 @@ Minor release with Clafer 0.7.1.
 
 * README: the current version and its requirements (Java 21, `claferc`), the contributors, release tags instead of the former branch `develop`, and working links.
 
+* The default branch is now `main` instead of `master`.
+
 ##### ClaferMooVisualizer Version 0.7.0, Dec 31, 2026
 
 Minor release with Clafer 0.7.0.
