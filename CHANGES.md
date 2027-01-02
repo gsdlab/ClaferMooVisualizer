@@ -1,4 +1,6 @@
-##### ClaferMooVisualizer, Unreleased
+##### ClaferMooVisualizer Version 0.7.1, Unreleased
+
+Minor release with Clafer 0.7.1.
 
 * The solver is called by its project name, [Choco-solver](https://choco-solver.org/), instead of "Choco", in the list of backends, the help and the README.
 

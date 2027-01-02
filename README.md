@@ -1,7 +1,7 @@
 ClaferMooVisualizer
 ===================
 
-##### v0.7.0
+##### v0.7.1
 
 Visualizes a set of non-dominated optimal variants (Pareto Front) and allows for exploration and trade-off analysis.
 Read more in the paper [Visualization and Exploration of Optimal Variants in Product Line Engineering](https://doi.org/10.1145/2491627.2491647). The current version can be used outside the product line domain: various design optimization problems, architecture exploration, packaging problems are supported.
@@ -49,7 +49,7 @@ Installation and running
 ### Dependencies for running
 
 * [Java](https://adoptium.net/) 21 or later
-* [Clafer Tools](https://wiselab.uwaterloo.ca/clafer-tools-binary-distributions) 0.7.0: `claferc` and `clafersg`
+* [Clafer Tools](https://wiselab.uwaterloo.ca/clafer-tools-binary-distributions) 0.7.1: `claferc` and `clafersg`
   * can be from the binary distribution
 * [Node.js](https://nodejs.org/), tested with v26
 * Backends' dependencies must be satisfied. See the backend installation steps below.
@@ -108,11 +108,11 @@ A model can import other models with `//# OPTIONS --import=...` (Clafer 0.5.4). 
 
 `claferc --version`
 
-> `claferc v0.7.0`
+> `claferc v0.7.1`
 
 `clafersg --version`
 
-> `clafersg v0.7.0.2026-12-31`
+> `clafersg v0.7.1.2027-01-01`
 
 `java -version`
 
@@ -166,7 +166,7 @@ Need help?
 
 ### Java compiler (0.6.1)
 
-The server uses `claferc` from the Clafer Tools 0.7.0 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
+The server uses `claferc` from the Clafer Tools 0.7.1 Java bundle for compilation and its startup version check. Update submodules together with the application and put the tools on `PATH`. For an older Haskell compiler, set `"compiler": "clafer"` in `Server/config.json`.
 
 The `clafersg` backend reads `.cfr` directly, so it requires no generated JavaScript. Optional `claferIG` backends retain their existing installation requirements.
 
